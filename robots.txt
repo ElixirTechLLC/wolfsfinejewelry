@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /order
+Disallow: /order.html
+Sitemap: https://wolfsfinejewelry.com/sitemap.xml
