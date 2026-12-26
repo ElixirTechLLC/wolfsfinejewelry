@@ -1,0 +1,340 @@
+/* ------------------------------------------------------------------
+   PRICING ENGINE
+   Every price on the site is computed here, at the moment it is shown,
+   from the piece's reference figures (js/catalog.js), the owners'
+   pricing inputs below, and the day's gold price (data/gold.js, refreshed
+   daily by the gold-price workflow and again live in the browser).
+
+   The formulas are the ones in the owners' workbook
+   (Jewelry_100_Designs_Pricing_Catalog.xlsx, sheet PRICE VARIANTS); the
+   inputs are its PRICING INPUTS sheet, with the same names. Change a number
+   here and every price on the site follows. scripts/check-pricing.mjs proves
+   the engine reproduces all 2,829 workbook prices at the workbook's gold price.
+------------------------------------------------------------------- */
+(function () {
+  const INPUTS = {
+    gramsPerTroyOz: 31.1034768,
+    goldSourcingAllowance: 1.15,      // waste, alloy and acquisition
+    goldRetailMultiple: 1.55,
+    laborRetailMultiple: 1.65,        // applied to the design's workshop labor
+    centerDiamondAllowance: 1.12,     // benchmarks are already loose retail
+    roundingUsd: 25,                  // prices round UP to this
+    labMeleeUsdPerCtw: 450,           // small matching accent stones
+    naturalMeleeUsdPerCtw: 2100,
+    accentRetailFactor: 1.25,
+    weightFactor10K: 0.95,            // finished weight vs the 14K reference
+    weightFactor18K: 1.08,
+    extraGoldGramsPerCtOver1: 0.45,   // larger head / setting strength
+    extraLaborUsdPerCtOver1: 70,
+    // Owner rule for lab-grown engagement rings (2026-12-03, replacing the November rule of $1,000 + $400 per carat):
+    // the band at a flat 14K price set by how much diamond is on it, plus a flat rate per carat of center stone.
+    labEngagementUsdPerCt: 350,
+    labBandUsd: { plain: 1000, small: 1300, bigger: 1500, biggest: 1600 }, // plain band / small diamonds / bigger stones / the largest side stones
+    labBandSmallMaxCtw: 0.34,   // accent total up to this counts as "small diamonds" (the owners said 1,300)
+    labBandBiggerMaxCtw: 0.49,  // up to this, "bigger stones" at 1,500; above it (three-stone and the like) 1,600 — the owners said 1,500–1,600
+    plainSolitaireBase14KUsd: 1000,   // ER-001 in 14K, plain band (kept for reference; the band tiers above are what price)
+    referenceBandGoldG: 4.7,
+    referenceBandLaborUsd: 310,
+  };
+
+  /* Loose center-stone retail reference, USD, by carat (DIAMOND BENCHMARKS).
+     1–5 ct are the owners' workbook figures; 0.5, 0.75 and 1.5 ct (2026-12-01) are site estimates for the pendant necklaces;
+     0.25 ct (2026-12-06) is a site estimate for the smallest earring pair, half a carat in all. */
+  const BENCHMARKS = {
+    0.25: { Lab: 150, Natural: 450 },
+    0.5: { Lab: 330, Natural: 1250 },
+    0.75: { Lab: 510, Natural: 2300 },
+    1: { Lab: 710, Natural: 3810 },
+    1.5: { Lab: 1450, Natural: 9800 },
+    2: { Lab: 2350, Natural: 19850 },
+    3: { Lab: 4350, Natural: 46730 },
+    4: { Lab: 6100, Natural: 78160 },
+    5: { Lab: 7970, Natural: 128000 },
+  };
+
+  /* Price factor vs a round center stone (SHAPE FACTORS) */
+  const SHAPE_FACTORS = { Round: 1, Oval: 0.94, Emerald: 0.88, Cushion: 0.9, Pear: 0.94, Marquise: 1, Radiant: 0.92, Princess: 0.89, Asscher: 0.89, Heart: 0.9 };
+
+  /* Diamond selections: origin, tier multiplier, grading target, SKU code.
+     "Lab Premium" (LP) was dropped by the owners on 2026-11-28; one lab tier is offered.
+     The product page shows these as two choices, origin (lab grown / natural) and clarity (2026-11-30);
+     the names and codes stay the owners' workbook ones. */
+  const DIAMONDS = {
+    "Lab Select": { origin: "Lab", mult: 1, clarity: "VS1–VS2", color: "F–H", target: "IGI target F–H color, VS1–VS2 clarity", code: "LS" },
+    "Natural Value": { origin: "Natural", mult: 0.72, clarity: "SI1–SI2", color: "I–J", eyeClean: true, target: "GIA target I–J color, SI1–SI2 clarity, eye-clean", code: "NV" },
+    // 2026-12-11: a commercial grade for a client's 8.5 ct tennis bracelet (I–J colour, SI3–I1 clarity). The multiplier is a site estimate
+    // (between the I1–I2 and SI1–SI2 factors at I–J colour) for the owners to set; only pieces that list it offer it.
+    "Natural Classic": { origin: "Natural", mult: 0.56, clarity: "SI3–I1", color: "I–J", target: "GIA target I–J color, SI3–I1 clarity", code: "NC" },
+    "Natural Select": { origin: "Natural", mult: 1, clarity: "VS2–SI1", color: "G–H", target: "GIA target G–H color, VS2–SI1 clarity", code: "NS" },
+    "Natural Premium": { origin: "Natural", mult: 1.6, clarity: "VS1–VVS2", color: "D–F", target: "GIA target D–F color, VS1–VVS2 clarity", code: "NP" },
+  };
+  /* Natural center stones are chosen by clarity and color separately (owners' request, 2026-11-30). Each grade is a
+     factor on the benchmark; the pairs that are one of the owners' tiers price exactly as that tier (Value = SI1–SI2 × I–J
+     = 0.72, Select = VS2–SI1 × G–H = 1, Premium = VS1–VVS2 × D–F = 1.6), so the factors are calibrated to the workbook.
+     I1–I2, and the other mixed pairs, are site estimates until the owners set their own. Lab stones price from one
+     workbook grade (VS1–VS2); the VVS1–VVS2 and IF–FL factors (2026-12-01) are site estimates too, lab clarity premiums being small. */
+  const CLARITY = {
+    Natural: {
+      "I1–I2": { f: 0.55, code: "I1", note: "Inclusions visible to the eye" },
+      "SI1–SI2": { f: 0.8, code: "SI", note: "Eye-clean; inclusions under 10×" },
+      "VS2–SI1": { f: 1, code: "VS", note: "Minor inclusions under 10×" },
+      "VS1–VVS2": { f: 1.28, code: "VV", note: "Very slight; hard to find under 10×" },
+      "SI3–I1": { f: 0.62, code: "S3", note: "Small inclusions, some visible to the eye", hidden: true }, // only on pieces whose tier names it (2026-12-11)
+    },
+    Lab: {
+      "VS1–VS2": { f: 1, code: "VS", note: "Minor inclusions under 10×" },
+      "VVS1–VVS2": { f: 1.12, code: "VV", note: "Very slight; hard to find under 10×" },
+      "IF–FL": { f: 1.25, code: "IF", note: "Internally flawless to flawless" },
+    },
+  };
+  const COLOR = {
+    Natural: {
+      "I–J": { f: 0.9, code: "IJ", note: "Faintly warm" },
+      "G–H": { f: 1, code: "GH", note: "Near colorless" },
+      "D–F": { f: 1.25, code: "DF", note: "Colorless" },
+    },
+    Lab: { "F–H": { f: 1, code: "FH", note: "Colorless to near colorless" } },
+  };
+  /* Coloured stones and fancy yellow diamonds (2026-12-07, the owners' request: rainbow, emerald and ruby tennis bracelets, halo rings
+     with other centre stones, fancy yellow pieces). A record's gem names its featured stone. A centre gem prices from the diamond
+     benchmark at its carat times the gem's centre factor (natural fine sapphire near half a white diamond of the size, ruby more,
+     aquamarine and morganite a tenth or less, lab-created corundum and beryl a small fraction of a lab diamond); accent gems price
+     per total carat at the gem's melee rate. gemShare is the part of accentCtw that is the gem, the rest white diamonds: 1 on an
+     all-gem bracelet, 0.5 alternating, 0 on a halo ring whose halo is white. Every figure is a site estimate for the owners to set.
+     Coloured stones have one clarity and colour grade (fine, eye-clean); fancy yellows keep the diamond clarities and choose an
+     intensity instead of a colour grade. */
+  const GEM_CLARITY = { "Eye-clean": { f: 1, code: "EC", note: "Clean to the eye; the standard for fine coloured stones" } };
+  const GEM_COLOR = { Fine: { f: 1, code: "FN", note: "Well saturated, medium tone, matched by our gem buyer" } };
+  const YELLOW = {
+    Natural: {
+      "Fancy Light": { f: 0.7, code: "Y1", note: "A soft, pale yellow" },
+      "Fancy": { f: 1, code: "Y2", note: "A clear, even yellow" },
+      "Fancy Intense": { f: 1.5, code: "Y3", note: "A strong, saturated yellow" },
+      "Fancy Vivid": { f: 2.2, code: "Y4", note: "The deepest, brightest yellow" },
+    },
+    Lab: { "Fancy Vivid": { f: 1, code: "Y4", note: "Lab-grown yellows are grown to a vivid, even colour" } },
+  };
+  const GEMS = {
+    sapphire: { label: "Blue sapphire", plural: "blue sapphires", center: { Lab: 0.15, Natural: 0.45 }, accent: { Lab: 250, Natural: 900 }, code: "SA", month: "September" },
+    "pink-sapphire": { label: "Pink sapphire", plural: "pink sapphires", center: { Lab: 0.15, Natural: 0.45 }, accent: { Lab: 250, Natural: 900 }, code: "PS" },
+    "teal-sapphire": { label: "Teal sapphire", plural: "teal sapphires", center: { Lab: 0.15, Natural: 0.4 }, accent: { Lab: 250, Natural: 850 }, code: "TS" },
+    ruby: { label: "Ruby", plural: "rubies", center: { Lab: 0.15, Natural: 0.7 }, accent: { Lab: 250, Natural: 1300 }, code: "RU", month: "July" },
+    emerald: { label: "Emerald", plural: "emeralds", center: { Lab: 0.15, Natural: 0.5 }, accent: { Lab: 250, Natural: 1100 }, code: "EM", month: "May" },
+    aquamarine: { label: "Aquamarine", plural: "aquamarines", center: { Natural: 0.1 }, accent: { Natural: 400 }, code: "AQ", month: "March" },
+    morganite: { label: "Morganite", plural: "morganites", center: { Natural: 0.06 }, accent: { Natural: 300 }, code: "MO" },
+    rainbow: { label: "Rainbow sapphire", plural: "rainbow sapphires", accent: { Lab: 250, Natural: 850 }, code: "RB" },
+    multi: { label: "Sapphire, ruby and emerald", plural: "sapphires, rubies and emeralds", accent: { Lab: 250, Natural: 1100 }, code: "MG" },
+    "fancy-yellow": { label: "Fancy yellow diamond", plural: "fancy yellow diamonds", diamond: true, center: { Lab: 1, Natural: 0.9 }, accent: { Lab: 550, Natural: 2600 }, color: YELLOW, code: "FY" },
+    // Birthstones (2026-12-07): the months not covered above; aquamarine (March), emerald (May), ruby (July) and sapphire (September) carry a month too, April is the white diamond
+    garnet: { label: "Garnet", plural: "garnets", center: { Natural: 0.05 }, accent: { Natural: 150 }, code: "GA", month: "January" },
+    amethyst: { label: "Amethyst", plural: "amethysts", center: { Natural: 0.04 }, accent: { Natural: 120 }, code: "AM", month: "February" },
+    alexandrite: { label: "Alexandrite", plural: "alexandrites", center: { Lab: 0.12, Natural: 1.6 }, accent: { Lab: 250, Natural: 4000 }, code: "AX", month: "June" },
+    peridot: { label: "Peridot", plural: "peridots", center: { Natural: 0.04 }, accent: { Natural: 120 }, code: "PE", month: "August" },
+    "pink-tourmaline": { label: "Pink tourmaline", plural: "pink tourmalines", center: { Natural: 0.08 }, accent: { Natural: 220 }, code: "PT", month: "October" },
+    citrine: { label: "Citrine", plural: "citrines", center: { Natural: 0.03 }, accent: { Natural: 100 }, code: "CI", month: "November" },
+    "blue-topaz": { label: "Blue topaz", plural: "blue topazes", center: { Natural: 0.03 }, accent: { Natural: 100 }, code: "BT", month: "December" },
+  };
+  const gemOf = (p) => (p && p.gem && GEMS[p.gem]) || null;
+  /* The clarity and colour tables a piece chooses from, for an origin */
+  function grades(p, origin) {
+    const g = gemOf(p);
+    if (!g) return { C: CLARITY[origin], K: COLOR[origin] };
+    return { C: g.diamond ? CLARITY[origin] : GEM_CLARITY, K: g.color ? g.color[origin] || GEM_COLOR : g.diamond ? COLOR[origin] : GEM_COLOR };
+  }
+  /* The grade a gem piece starts on: the one priced at the benchmark (a natural fancy yellow opens on "Fancy", not "Fancy Light") */
+  const firstGrade = (T) => Object.keys(T).find((k) => T[k].f === 1) || Object.keys(T)[0];
+  /* The share of a piece's accentCtw that is its gem */
+  const gemShare = (p) => (gemOf(p) ? (p.gemShare != null ? p.gemShare : p.carats ? 0 : 1) : 0);
+
+  /* The owners' selection that a clarity + color pair is, when it is one of theirs */
+  const tierFor = (origin, clarity, color) => Object.keys(DIAMONDS).find((n) => DIAMONDS[n].origin === origin && DIAMONDS[n].clarity === clarity && DIAMONDS[n].color === color) || null;
+  const KARATS = ["10K", "14K", "18K"];
+
+  /* Owners' rule (2026-12-11): on the live site, natural stones are priced on inquiry; the owners have a settled idea of what
+     lab pieces cost, so those stay priced. A configuration whose stones are natural quotes price: null, inquire: true, unless
+     the piece has a set price (catalog price). Staging shows every figure, so the owners can keep working on the natural
+     prices; ?pricing=live (kept for the browser session) previews the live behaviour there, ?pricing=staging undoes it (on staging only).
+     The checkout API switches the rule on whatever the host, so no natural piece is ever paid for at an engine price. */
+  const rules = { naturalOnInquiry: false };
+  (function initRules() {
+    if (typeof window === "undefined" || typeof location === "undefined" || !window.SITE) return;
+    let mode = null;
+    try {
+      const q = new URLSearchParams(location.search).get("pricing");
+      if (q === "live" || q === "staging") sessionStorage.setItem("jw_pricing", q);
+      mode = sessionStorage.getItem("jw_pricing");
+    } catch (e) { /* storage blocked */ }
+    const live = (window.SITE.liveHosts || []).includes(location.hostname);
+    // The live hosts are always live (2026-12-12): ?pricing=staging used to switch the rule off there too, so anyone could
+    // put the natural figures and the sample financing on the live site. The switch now works on staging only.
+    rules.live = live || mode === "live"; // live behaviour: the live hosts, or ?pricing=live on staging (also drives the financing switch in site.js)
+    rules.naturalOnInquiry = rules.live;
+  })();
+  const onInquiry = (p, origin) => !!(rules.naturalOnInquiry && origin === "Natural" && !p.price);
+
+  /* The gold price. data/gold.js sets window.GOLD_SPOT before this file runs;
+     refresh() replaces it with a live quote when the browser can reach the feed. */
+  const FALLBACK = { usdPerOz: 3738.2, asOf: "2026-11-18T18:27:00Z", source: "Kitco (owners' workbook)" };
+  let gold = Object.assign({}, FALLBACK, window.GOLD_SPOT || {});
+  const LIVE_FEED = "https://api.gold-api.com/price/XAU";
+
+  const karatFactor = (k) => (k === "10K" ? INPUTS.weightFactor10K : k === "18K" ? INPUTS.weightFactor18K : 1);
+  const purity = (k) => parseInt(k, 10) / 24;
+  const goldUsdPerGram = () => (gold.usdPerOz / INPUTS.gramsPerTroyOz) * INPUTS.goldSourcingAllowance * INPUTS.goldRetailMultiple;
+  const roundUp = (x) => Math.ceil(x / INPUTS.roundingUsd - 1e-9) * INPUTS.roundingUsd;
+  const round2 = (x) => Math.round(x * 100) / 100;
+
+  /* The default configuration of a piece: 14K, reference size, first diamond choice, 1 ct */
+  function defaults(p) {
+    const sizes = p.sizes ? Object.keys(p.sizes.options) : [];
+    const ref = sizes.find((s) => p.sizes.options[s] === 1) || sizes[0] || null;
+    const d0 = p.diamonds.length ? DIAMONDS[p.diamonds[0]] : null;
+    const G = d0 ? grades(p, d0.origin) : null; // a coloured stone or fancy yellow has its own grades (2026-12-07)
+    return { karat: "14K", size: ref, diamond: p.diamonds.length ? p.diamonds[0] : null, carat: p.carats ? p.carats[0] : null,
+      clarity: d0 ? (G.C[d0.clarity] ? d0.clarity : firstGrade(G.C)) : null, color: d0 ? (G.K[d0.color] ? d0.color : firstGrade(G.K)) : null };
+  }
+
+  /* Price one configuration. Returns the breakdown as well as the price. */
+  function quote(p, choice) {
+    // Watches (2026-12-03) have no gold, diamond or size arithmetic: one configuration, the parent SKU. Since 2026-12-06 they show no
+    // figure at all (catalog inquire: true): the shop quotes the exact piece in stock on inquiry, so the price here is null.
+    if (p.inquire) return { price: null, inquire: true, fixed: true, goldG: 0, goldUsd: 0, laborUsd: 0, accentUsd: 0, centerUsd: 0, karat: null, size: null, diamond: null, clarity: null, color: null, carat: null, sku: p.sku, gold };
+    const c = Object.assign(defaults(p), choice || {});
+    const k = KARATS.includes(c.karat) ? c.karat : "14K";
+    const sizeFactor = p.sizes && c.size && p.sizes.options[c.size] != null ? p.sizes.options[c.size] : 1;
+    const dia0 = c.diamond && DIAMONDS[c.diamond] ? DIAMONDS[c.diamond] : null;
+    // Clarity and color: the caller's when given and valid for the origin, else the selection's own; a pair that is one
+    // of the owners' tiers becomes that tier (its name, multiplier and SKU code), any other pair multiplies the grade factors.
+    let clarity = null, color = null, mult = 1, code = null, sel = c.diamond;
+    const g = gemOf(p);
+    if (dia0) {
+      const { C, K } = grades(p, dia0.origin);
+      const given = choice && (choice.clarity != null || choice.color != null);
+      clarity = given && C[c.clarity] ? c.clarity : C[dia0.clarity] ? dia0.clarity : firstGrade(C);
+      color = given && K[c.color] ? c.color : K[dia0.color] ? dia0.color : firstGrade(K);
+      const tier = g ? null : tierFor(dia0.origin, clarity, color);
+      if (tier) { sel = tier; mult = DIAMONDS[tier].mult; code = DIAMONDS[tier].code; }
+      else if (g) { mult = C[clarity].f * K[color].f; code = dia0.origin[0] + g.code + (Object.keys(C).length > 1 ? C[clarity].code : "") + (Object.keys(K).length > 1 ? K[color].code : ""); }
+      else { mult = C[clarity].f * K[color].f; code = dia0.origin[0] + C[clarity].code + K[color].code; }
+    }
+    const dia = dia0 ? Object.assign({}, dia0, { mult }) : null;
+    const carat = p.carats && c.carat ? Number(c.carat) : 0;
+    // A pair of earrings (2026-12-06, catalog stones: 2): the carat choice is the pair's total, split over two matched stones, each priced
+    // from the benchmark at its own weight; the extra gold and labor per carat over 1 count per stone.
+    const stones = p.stones || 1;
+    const each = carat / stones;
+    const over = Math.max(0, each - 1) * stones;
+    const goldG = round2(p.goldG * karatFactor(k) * sizeFactor + over * INPUTS.extraGoldGramsPerCtOver1);
+    const laborUsd = p.labor + over * INPUTS.extraLaborUsdPerCtOver1;
+    const diamondMelee = dia ? (dia.origin === "Lab" ? INPUTS.labMeleeUsdPerCtw : INPUTS.naturalMeleeUsdPerCtw) : 0;
+    const share = dia ? gemShare(p) : 0;
+    const gemMelee = share && g.accent && g.accent[dia.origin] != null ? g.accent[dia.origin] : diamondMelee;
+    const meleeRate = share * gemMelee + (1 - share) * diamondMelee; // coloured accents at the gem's rate, white ones at the diamond rate
+    const accentUsd = p.accentCtw * meleeRate * INPUTS.accentRetailFactor;
+    let price, goldUsd, centerUsd = 0, laborRetail;
+
+    if (p.cat === "engagement" && dia && dia.origin === "Lab" && carat && !(g && !g.diamond)) {
+      // Owner rule (2026-12-03): the band at a flat 14K price by its diamonds (plain 1,000 / small 1,300 / bigger 1,500–1,600),
+      // plus $350 per lab carat; labor and accent stones are inside the band price. The 10K/18K metal difference is applied
+      // to the design's gold weight. Higher lab clarities multiply the per-carat part by their factor (the owners' VS1–VS2 is 1).
+      const B = INPUTS.labBandUsd;
+      const band = !p.accentCtw ? B.plain : p.accentCtw <= INPUTS.labBandSmallMaxCtw ? B.small : p.accentCtw <= INPUTS.labBandBiggerMaxCtw ? B.bigger : B.biggest;
+      const metalDelta = p.goldG * goldUsdPerGram() * (karatFactor(k) * purity(k) - purity("14K"));
+      centerUsd = carat * INPUTS.labEngagementUsdPerCt * dia.mult;
+      goldUsd = metalDelta;
+      laborRetail = band;
+      price = roundUp(band + centerUsd + metalDelta);
+    } else {
+      goldUsd = goldG * goldUsdPerGram() * purity(k);
+      laborRetail = laborUsd * INPUTS.laborRetailMultiple;
+      if (dia && carat) {
+        const bench = (BENCHMARKS[each] || {})[dia.origin] || 0;
+        const gemFactor = g ? (g.center && g.center[dia.origin]) || 0 : 1; // a coloured centre against the white diamond benchmark (2026-12-07)
+        centerUsd = stones * bench * dia.mult * (SHAPE_FACTORS[p.shape] || 1) * INPUTS.centerDiamondAllowance * gemFactor;
+      }
+      price = roundUp(goldUsd + laborRetail + accentUsd + centerUsd);
+      if (p.price) price = p.price; // a set price (2026-12-11): the owners' figure for a specific piece; gold, purity and length choices do not change it
+    }
+    const inquire = !!dia && onInquiry(p, dia.origin); // natural stones on the live site (2026-12-11): no figure, the configuration kept for the quote request
+    return { price: inquire ? null : price, inquire, fixed: !!p.price, goldG, goldUsd, laborUsd: laborRetail, accentUsd, centerUsd, karat: k, size: c.size, diamond: sel, clarity, color, carat: carat || null, sku: variantSku(p, { karat: k, size: c.size, diamond: sel, carat, code }), gold };
+  }
+
+  /* The owners' variant SKU, e.g. ER-001-14K-LS-2CT, BR-001-10K-NO-7P5IN, WB-011-18K-NS-STD */
+  function variantSku(p, c) {
+    const d = c.code || (c.diamond && DIAMONDS[c.diamond] ? DIAMONDS[c.diamond].code : "NO");
+    let s = "STD";
+    if (p.carats && c.carat) s = `${String(c.carat).replace(".", "P")}CT`;
+    else if (p.sizes && c.size) s = String(c.size).replace(/\s*in$/i, "IN").replace(".", "P").toUpperCase();
+    return `${p.sku}-${c.karat}-${d}-${s}`;
+  }
+
+  /* Every configuration of a piece */
+  function configurations(p) {
+    if (p.inquire) return [{ karat: null, size: null, diamond: null, carat: null }]; // a priced-on-inquiry piece has one configuration
+    const sizes = p.sizes ? Object.keys(p.sizes.options) : [null];
+    const dias = p.diamonds.length ? p.diamonds : [null];
+    const carats = p.carats || [null];
+    const out = [];
+    KARATS.forEach((karat) => sizes.forEach((size) => dias.forEach((diamond) => carats.forEach((carat) => out.push({ karat, size, diamond, carat })))));
+    return out;
+  }
+
+  /* Lowest and highest price of a piece across its configurations, optionally only those
+     within limits: { karats: ["14K"], origins: ["Lab"], carats: [lo, hi] }. Null when none fit. */
+  function range(p, limits) {
+    if (p.inquire) return { from: null, to: null, choice: null, single: true, inquire: true }; // no figure: the card and page say "Inquire for pricing"
+    const L = limits || {};
+    let lo = Infinity, hi = 0, loChoice = null, any = false, priced = false, someInquire = false;
+    configurations(p).forEach((c) => {
+      if (L.karats && L.karats.length && !L.karats.includes(c.karat)) return;
+      if (L.origins && L.origins.length) {
+        const d = c.diamond && DIAMONDS[c.diamond];
+        if (!d || !L.origins.includes(d.origin)) return;
+      }
+      if (L.carats && c.carat != null && (c.carat < L.carats[0] || c.carat > L.carats[1])) return;
+      any = true;
+      const q = quote(p, c);
+      if (q.inquire) { someInquire = true; return; } // a natural configuration on the live site: no figure
+      priced = true;
+      if (q.price < lo) { lo = q.price; loChoice = c; }
+      if (q.price > hi) hi = q.price;
+    });
+    if (!any) return null;
+    if (!priced) return { from: null, to: null, choice: null, single: true, inquire: true }; // every fitting configuration is on inquiry
+    return { from: lo, to: hi, choice: loChoice, single: lo === hi, someInquire };
+  }
+
+  const listeners = new Set();
+  function setGold(next) {
+    if (!next || !(next.usdPerOz > 0)) return;
+    gold = Object.assign({}, gold, next);
+    listeners.forEach((fn) => { try { fn(gold); } catch (e) { /* a page handler failed; keep going */ } });
+  }
+
+  /* Live refresh from the public feed (CORS-enabled, no key). Falls back silently. */
+  async function refresh() {
+    try {
+      const r = await fetch(LIVE_FEED, { cache: "no-store" });
+      if (!r.ok) return gold;
+      const j = await r.json();
+      // The feed is a free, unauthenticated service: a wrong or hijacked answer may move the day's committed figure by at most
+      // 8% (gold rarely moves 3% in a day), so no price on the site, nor at checkout, can be slashed by a bad feed (2026-12-11).
+      const base = Number((window.GOLD_SPOT && window.GOLD_SPOT.usdPerOz) || FALLBACK.usdPerOz);
+      if (j && typeof j.price === "number" && j.price > 1000 && j.price < 20000 && Math.abs(j.price - base) <= base * 0.08) setGold({ usdPerOz: j.price, asOf: String(j.updatedAt || new Date().toISOString()).slice(0, 40), source: "gold-api.com, live" });
+    } catch (e) { /* offline or blocked: keep the daily value */ }
+    return gold;
+  }
+
+  window.JW_PRICE = {
+    INPUTS, BENCHMARKS, SHAPE_FACTORS, DIAMONDS, CLARITY, COLOR, tierFor, KARATS, GEMS, gemOf, grades, gemShare, firstGrade,
+    quote, range, defaults, configurations, variantSku, rules, onInquiry,
+    gold: () => gold, setGold, refresh,
+    onGold: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+    goldLine() {
+      const d = new Date(gold.asOf);
+      const when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      return `Gold at $${Math.round(gold.usdPerOz).toLocaleString("en-US")}/oz${when ? `, ${when}` : ""}`;
+    },
+  };
+  if (typeof window !== "undefined" && typeof document !== "undefined" && window.fetch && !window.JW_NO_LIVE_GOLD) refresh();
+})();

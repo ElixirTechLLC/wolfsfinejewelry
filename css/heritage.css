@@ -1,0 +1,615 @@
+/* ==================================================================
+   Shared blocks from the Wolf's design blueprint: stock-photo slots,
+   tokens, wordmark, eyebrow rules, story hero, consultation form,
+   custom process, education cards. The Heritage rules follow below.
+================================================================== */
+/* Stock-image slots (a labelled box until a photo is listed in js/stock-manifest.js) */
+.stock { position: relative; aspect-ratio: var(--ar, 16 / 9); overflow: hidden; background: linear-gradient(135deg, var(--stock-a, #e9e6df), var(--stock-b, #cfc9bc)); }
+.stock > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stock > span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 70%; text-align: center; font-family: var(--sans); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(243, 234, 216, 0.62); padding: 10px 14px; border: 1px dashed rgba(243, 234, 216, 0.3); }
+.stock.has-img > span { display: none; }
+.stock .over { position: absolute; z-index: 2; }
+
+/* Blueprint tokens */
+:root {
+  --bg: #20291d;          /* Heritage Green */
+  --bg-2: #1b231a;
+  --panel: #343c2c;       /* Olive Forest */
+  --black: #161c14;
+  --walnut: #513422;
+  --ivory: #f0e4d0;       /* Warm Ivory */
+  --champagne: #b6a18a;   /* Muted Champagne */
+  --gold: #b08a50;        /* Antique Brass */
+  --gold-light: #d2b273;
+  --text: #f0e4d0;
+  --muted: #b6a18a;
+  --dim: #8a8572;
+  --line: rgba(176, 138, 80, 0.3);
+  --line-strong: rgba(176, 138, 80, 0.6);
+  --line-gold: rgba(176, 138, 80, 0.65);
+  --stock-a: #343c2c; --stock-b: #161c14;
+}
+.ph svg { stroke: var(--champagne); }
+
+/* Wordmark: name in the serif, "FINE JEWELRY" between two brass hairlines */
+.logo-tag { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold-light); }
+.logo-tag i { display: block; width: 28px; height: 1px; background: var(--gold); }
+.footer-brand .logo-tag { justify-content: flex-start; }
+.announce .wrap > span:first-child::before, .announce .wrap > span:first-child::after { content: ""; display: inline-block; width: 26px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 12px; opacity: 0.8; }
+
+/* Eyebrow label with a short brass rule beneath, as in the mockups */
+.eyebrow { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; }
+.eyebrow::after { content: ""; display: block; width: 34px; height: 1px; background: var(--gold); margin-top: 10px; }
+.center .eyebrow::after, .section-head .eyebrow::after { margin-left: auto; margin-right: auto; }
+.section-head .eyebrow { text-align: center; }
+.page-head .eyebrow::after { margin-left: 0; }
+.center { text-align: center; }
+.center .eyebrow { text-align: center; }
+.ed-split .eyebrow::after, .text .eyebrow::after { margin-left: 0; }
+
+/* Display headlines and buttons */
+.story-hero h1, .cta-band h2 { font-family: "Cormorant Garamond", var(--serif); font-weight: 400; }
+.story-hero h1 em, .cta-band h2 em { font-style: italic; color: var(--text); }
+.btn { border-color: var(--gold); color: var(--text); }
+.btn--gold { background: var(--gold); color: var(--black); border-color: var(--gold); }
+.btn--gold:hover { background: var(--gold-light); border-color: var(--gold-light); color: var(--black); }
+.btn:hover { background: var(--gold); color: var(--black); }
+
+/* Story hero and the photo-and-text splits */
+.story-hero { position: relative; }
+.story-hero .stock { --ar: 16 / 8; }
+.story-hero .stock::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 28, 20, 0.82) 0%, rgba(22, 28, 20, 0.35) 55%, rgba(22, 28, 20, 0) 100%); }
+.story-hero .over { position: absolute; z-index: 2; left: 0; right: 0; top: 50%; transform: translateY(-50%); color: var(--ivory); }
+.story-hero h1 { font-size: clamp(38px, 4.8vw, 70px); line-height: 1.05; max-width: 12ch; }
+.story-hero .lead { max-width: 440px; font-size: 18px; color: var(--ivory); margin-top: 14px; }
+.story-hero .eyebrow { color: var(--gold-light); }
+.ed-split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.ed-split .stock { --ar: 1; }
+.ed-split .text { padding: 0 8%; }
+.ed-split h2 { font-size: clamp(28px, 2.8vw, 40px); font-weight: 400; margin-bottom: 12px; }
+.ed-split p { color: var(--muted); }
+.ed-split--tight { gap: 48px; }
+.ed-split--tight .text { padding: 0; }
+/* Founder portrait on Our Story: full length, kept smaller than its column (owners, 2026-11-28) */
+.founder-photo { max-width: 320px; width: 100%; margin: 0 auto; }
+.founder-photo > img { object-position: 50% 6%; }
+.ed-split--flip .text { order: -1; }
+.cta-band { background: var(--black); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: 80px 0; }
+.cta-band h2 { font-size: clamp(32px, 3.6vw, 52px); margin-bottom: 10px; }
+.cta-band .muted { max-width: 540px; margin: 0 auto 20px; }
+
+/* Consultation form on the Visit page */
+.appt { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; }
+.appt h2 { font-family: "Cormorant Garamond", var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 3.2vw, 46px); margin-bottom: 14px; }
+.appt-points { margin-top: 26px; border-top: 1px solid var(--line); }
+.appt-points li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.appt-points b { display: block; font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+.appt-points span { color: var(--muted); }
+.appt-form { background: var(--black); border: 1px solid var(--line-gold); outline: 1px solid var(--line); outline-offset: 3px; padding: 30px 32px 28px; }
+.appt-form h3 { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--sans); font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; font-weight: 500; color: var(--text); margin-bottom: 22px; }
+.appt-form h3 i { flex: 1; height: 1px; background: var(--gold); max-width: 80px; }
+.appt-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.appt-form .field { margin-bottom: 12px; }
+.appt-form .field input, .appt-form .field textarea, .appt-form .select { background: var(--bg); border-color: var(--line-gold); }
+.appt-form textarea { min-height: 96px; }
+
+/* 01-04 custom process, education cards, product page links */
+.process { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: none; }
+.process li { display: block; }
+.process li::before { content: none; }
+.process b { display: block; margin-top: 14px; font-family: var(--sans); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
+.process b em { font-family: "Cormorant Garamond", var(--serif); font-style: italic; font-size: 24px; color: var(--gold); margin-right: 10px; letter-spacing: 0; font-weight: 400; }
+.process span { display: block; margin-top: 6px; color: var(--muted); }
+.edu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.edu-grid article { border: 1px solid var(--line-gold); background: var(--panel); padding: 0 0 20px; }
+.edu-grid .stock { border: 0; outline: 0; }
+.edu-grid h3 { font-family: var(--sans); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; margin: 16px 20px 6px; }
+.edu-grid p { margin: 0 20px; color: var(--muted); font-size: 15.5px; }
+.pdp-links { display: flex; gap: 12px; align-items: center; font-family: var(--sans); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin: 4px 0 0; }
+.pdp-links span { color: var(--dim); }
+
+@media (max-width: 960px) {
+  .appt { grid-template-columns: 1fr; gap: 30px; }
+  .appt-form { padding: 22px 18px; }
+  .appt-form .row { grid-template-columns: 1fr; }
+  .process, .edu-grid { grid-template-columns: 1fr 1fr; }
+  .story-hero .stock { --ar: 4 / 5; }
+  .story-hero .stock::after { background: linear-gradient(to top, rgba(22, 28, 20, 0.85), rgba(22, 28, 20, 0.1)); }
+  .story-hero .over { top: auto; bottom: 28px; transform: none; }
+  .ed-split--flip .text { order: 0; }
+}
+@media (max-width: 640px) { .process, .edu-grid { grid-template-columns: 1fr; } }
+
+/* ==================================================================
+   HERITAGE: the site's look, built to match the "Wolf's Fine Jewelry
+   Individual Pages" mockups page by page. Dark heritage-green bands
+   alternate with warm ivory sections; brass hairlines, italic
+   Cormorant display, tracked serif caps. js/theme.js sets
+   data-theme="heritage" and data-page on <html>.
+================================================================== */
+:root[data-theme="heritage"] {
+  color-scheme: dark;
+  /* Browsing layout tried on 2026-12-02 at the user's request. To undo: --shop-cols back to 3 and --card-radius back to 0. */
+  --shop-cols: 4;       /* pieces per row in the shop on desktop (was 3) */
+  --card-radius: 10px;  /* corner radius of the product photos when browsing (was 0; phones keep their own 18px) */
+  --shop-wrap: 1600px;  /* width of the shop page's content, title and grid (was the site's 1360px) */
+  --shop-gap: 44px 30px; /* space between the cards, rows then columns (was 34px 16px) */
+  --bg: #20291d; --bg-2: #1b231a; --panel: #343c2c; --black: #161c14;
+  --ivory: #f0e4d0; --champagne: #b6a18a; --walnut: #513422;
+  --gold: #b08a50; --gold-light: #d2b273;
+  --text: #f0e4d0; --muted: #b6a18a; --dim: #8a8572;
+  --line: rgba(176, 138, 80, 0.3); --line-strong: rgba(176, 138, 80, 0.6); --line-gold: rgba(176, 138, 80, 0.7);
+  --sale: #d08a72;
+  --serif: "Cormorant Garamond", "EB Garamond", Garamond, "Times New Roman", serif;
+  --body: "EB Garamond", Garamond, "Times New Roman", serif;
+  --caps: "Cormorant Garamond", "EB Garamond", Garamond, serif;
+  --stock-a: #343c2c; --stock-b: #161c14;
+}
+/* Two token sets that any section can take, so pages alternate dark and ivory like the mockups */
+html[data-theme="heritage"] .hz-dark, html[data-theme="heritage"] .cta-band { --bg: #20291d; --bg-2: #1b231a; --panel: #343c2c; --text: #f0e4d0; --muted: #b6a18a; --dim: #8a8572; --gold: #b08a50; --gold-light: #d2b273; --line: rgba(176, 138, 80, 0.3); --line-strong: rgba(176, 138, 80, 0.6); --line-gold: rgba(176, 138, 80, 0.7); background: var(--bg); color: var(--text); color-scheme: dark; }
+html[data-theme="heritage"] .hz-ivory { --bg: #f0e4d0; --bg-2: #e8dbc5; --panel: #e6d9c2; --text: #20291d; --muted: #5a5f4f; --dim: #8a8572; --gold: #9a7538; --gold-light: #7e5e2a; --line: rgba(32, 41, 29, 0.18); --line-strong: rgba(32, 41, 29, 0.45); --line-gold: rgba(154, 117, 56, 0.6); background: var(--bg); color: var(--text); color-scheme: light; }
+/* Shopping and info pages are ivory bodies with a green header and footer */
+html[data-theme="heritage"][data-page="shop"], html[data-theme="heritage"][data-page="product"], html[data-theme="heritage"][data-page="financing"],
+html[data-theme="heritage"][data-page="education"], html[data-theme="heritage"][data-page="custom"], html[data-theme="heritage"][data-page="visit"], html[data-theme="heritage"][data-page="story"] {
+  --bg: #f0e4d0; --bg-2: #e8dbc5; --panel: #e6d9c2; --text: #20291d; --muted: #5a5f4f; --dim: #8a8572; --gold: #9a7538; --gold-light: #7e5e2a;
+  --line: rgba(32, 41, 29, 0.18); --line-strong: rgba(32, 41, 29, 0.45); --line-gold: rgba(154, 117, 56, 0.6); --stock-a: #e6d9c2; --stock-b: #c9b996; color-scheme: light;
+}
+html[data-theme="heritage"] .site-header, html[data-theme="heritage"] .mega, html[data-theme="heritage"] .drawer, html[data-theme="heritage"] .search-panel, html[data-theme="heritage"] .site-footer, html[data-theme="heritage"] .announce {
+  --bg: #20291d; --bg-2: #1b231a; --panel: #343c2c; --black: #161c14; --text: #f0e4d0; --muted: #b6a18a; --dim: #8a8572; --gold: #b08a50; --gold-light: #d2b273;
+  --line: rgba(176, 138, 80, 0.3); --line-strong: rgba(176, 138, 80, 0.6); --line-gold: rgba(176, 138, 80, 0.7); background: var(--bg); color: var(--text); color-scheme: dark;
+}
+html[data-theme="heritage"] .announce { background: #161c14; }
+html[data-theme="heritage"] .site-footer { background: #1b231a; }
+html[data-theme="heritage"] .drawer-foot { background: var(--bg-2); }
+html[data-theme="heritage"] .site-header::after { display: none; }
+html[data-theme="heritage"] .section--alt, html[data-theme="heritage"] .page-head, html[data-theme="heritage"] .site-footer { box-shadow: none; }
+html[data-theme="heritage"] .btn--gold { box-shadow: none; }
+
+/* Header: tracked serif caps, "Book a consultation" with a calendar mark */
+html[data-theme="heritage"] .nav-item > a { font-family: var(--caps); font-size: 14px; letter-spacing: 0.22em; font-weight: 500; }
+@media (max-width: 1340px) { html[data-theme="heritage"] .nav-item > a { font-size: 13px; letter-spacing: 0.14em; } } /* nine tabs (2026-12-07) */
+html[data-theme="heritage"] .nav-item > a::after { background: var(--gold); height: 1px; bottom: 6px; }
+html[data-theme="heritage"] .header-link { font-family: var(--caps); font-size: 13px; letter-spacing: 0.18em; color: var(--text); }
+html[data-theme="heritage"] .header-link[href="custom-design"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 10px; vertical-align: 1px; border: 1px solid var(--gold); transform: rotate(45deg); }
+html[data-theme="heritage"] .logo-name { font-family: var(--caps); font-size: 40px; letter-spacing: 0.26em; padding-left: 0.26em; color: var(--ivory); font-weight: 500; }
+html[data-theme="heritage"] .logo-tag { color: var(--champagne); letter-spacing: 0.46em; }
+html[data-theme="heritage"] .logo-tag i { width: 44px; }
+html[data-theme="heritage"] .announce { font-family: var(--caps); font-size: 13px; letter-spacing: 0.26em; color: var(--ivory); }
+html[data-theme="heritage"] .announce a { color: var(--ivory); text-decoration: none; }
+
+/* Buttons: outlined cream/brass on dark, solid green on ivory, brass for the primary action */
+html[data-theme="heritage"] .btn { font-family: var(--caps); font-size: 14px; letter-spacing: 0.22em; font-weight: 500; border-color: var(--gold); color: var(--text); padding: 14px 30px; }
+html[data-theme="heritage"] .btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+html[data-theme="heritage"] .hz-ivory .btn, html[data-theme="heritage"][data-page="product"] .btn, html[data-theme="heritage"][data-page="shop"] .btn { border-color: #20291d; color: #20291d; }
+html[data-theme="heritage"] .hz-ivory .btn:hover { background: #20291d; color: #f0e4d0; }
+html[data-theme="heritage"] .btn--solid { background: #20291d; color: #f0e4d0; border-color: #20291d; }
+html[data-theme="heritage"] .btn--gold, html[data-theme="heritage"] .hz-ivory .btn--gold { background: #b08a50; border-color: #b08a50; color: #f0e4d0; font-size: 15px; letter-spacing: 0.24em; }
+html[data-theme="heritage"] .btn--gold:hover { background: #c49b5e; border-color: #c49b5e; color: #fff; }
+
+/* Type */
+html[data-theme="heritage"] body { font-family: var(--body); font-size: 17px; }
+html[data-theme="heritage"] .eyebrow { font-family: var(--caps); font-size: 13px; letter-spacing: 0.34em; color: var(--gold); }
+html[data-theme="heritage"] .eyebrow::after { width: 40px; }
+html[data-theme="heritage"] h1, html[data-theme="heritage"] h2 { font-family: var(--serif); font-weight: 400; }
+html[data-theme="heritage"] .section-head h2, html[data-theme="heritage"] .page-head h1 { font-style: italic; font-size: clamp(34px, 3.6vw, 52px); }
+html[data-theme="heritage"] .section-head { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+html[data-theme="heritage"] .card-name { font-family: var(--serif); font-size: 20px; }
+html[data-theme="heritage"] .card-body { text-align: center; }
+html[data-theme="heritage"] .card-price { justify-content: center; font-family: var(--serif); font-size: 19px; }
+html[data-theme="heritage"] .card-media { border: 1px solid var(--line-gold); outline: 0; border-radius: var(--card-radius, 0); background: #ece2cf; }
+@media (min-width: 1181px) {
+  html[data-theme="heritage"] .grid--3 { grid-template-columns: repeat(var(--shop-cols, 3), 1fr); gap: var(--shop-gap, 34px 16px); }
+  html[data-theme="heritage"] .wrap.shop, html[data-theme="heritage"] .page-head .wrap { max-width: var(--shop-wrap, var(--wrap)); }
+}
+html[data-theme="heritage"] .tile-img, html[data-theme="heritage"] .tile-img img, html[data-theme="heritage"] .tile-img .ph, html[data-theme="heritage"] .stage, html[data-theme="heritage"] .promo-img, html[data-theme="heritage"] .split-media, html[data-theme="heritage"] .studio-image, html[data-theme="heritage"] .map-frame, html[data-theme="heritage"] .mega-feature .thumb { border-radius: 0; outline: 0; }
+html[data-theme="heritage"] .pdp-info h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(34px, 3.4vw, 46px); line-height: 1.1; }
+html[data-theme="heritage"] .pdp-price { font-family: var(--serif); font-style: italic; font-size: 34px; font-weight: 400; }
+html[data-theme="heritage"] .pdp-cat { font-family: var(--caps); font-size: 13px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
+html[data-theme="heritage"] .pdp-specs { border-top-color: var(--line-gold); }
+html[data-theme="heritage"] .pdp-specs .acc { border-bottom-color: var(--line-gold); }
+html[data-theme="heritage"] .pdp-specs .acc summary { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2vw, 28px); letter-spacing: 0.01em; }
+html[data-theme="heritage"] .pdp-specs .acc summary::after { color: var(--gold); font-weight: 300; }
+html[data-theme="heritage"] .keyspecs { border: 0; background: none; gap: 0; }
+html[data-theme="heritage"] .keyspecs div { text-align: center; padding: 10px 12px; border-left: 1px solid var(--line-gold); }
+html[data-theme="heritage"] .keyspecs div:first-child { border-left: 0; }
+html[data-theme="heritage"] .keyspecs svg { display: block; width: 26px; height: 26px; margin: 0 auto 8px; stroke: var(--gold); fill: none; stroke-width: 1.2; }
+html[data-theme="heritage"] .keyspecs span { font-family: var(--caps); font-size: 11.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text); display: block; order: -1; margin-bottom: 4px; }
+html[data-theme="heritage"] .keyspecs b { font-family: var(--body); font-weight: 400; font-size: 16px; color: var(--text); }
+html[data-theme="heritage"] .keyspecs div { display: flex; flex-direction: column; }
+html[data-theme="heritage"] .field label { font-family: var(--caps); font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text); display: flex; justify-content: space-between; }
+html[data-theme="heritage"] .size-guide { font-family: var(--caps); font-size: 11px; letter-spacing: 0.2em; text-decoration: underline; text-underline-offset: 3px; color: var(--text); }
+html[data-theme="heritage"] .pdp-links { font-family: var(--caps); font-size: 12.5px; letter-spacing: 0.2em; gap: 18px; margin-top: 10px; }
+html[data-theme="heritage"] .pdp-links a::before { content: ""; display: inline-block; width: 13px; height: 12px; border: 1px solid var(--gold); border-top-width: 3px; margin-right: 8px; vertical-align: -1px; }
+html[data-theme="heritage"] .pdp-links a + span + a::before { border: 1px solid var(--gold); border-radius: 50% 50% 0 0; border-bottom: 0; height: 8px; }
+html[data-theme="heritage"] .select, html[data-theme="heritage"] .field input, html[data-theme="heritage"] .field textarea { background-color: #f6ecdb; border-color: var(--line-strong); font-family: var(--body); }
+.keyspecs svg { display: none; }
+
+/* ---- Blocks ---- */
+.hz-hero { position: relative; overflow: hidden; }
+.hz-hero .stock { --ar: 16 / 8.2; }
+.hz-hero .stock::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 28, 20, 0.86) 0%, rgba(22, 28, 20, 0.45) 45%, rgba(22, 28, 20, 0.05) 75%); }
+.hz-hero .over { position: absolute; z-index: 2; left: 0; right: 0; top: 50%; transform: translateY(-50%); color: #f0e4d0; }
+.hz-hero h1 { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 400; font-size: clamp(44px, 5.6vw, 84px); line-height: 1.02; color: #f0e4d0; max-width: 11ch; margin: 0 0 18px; }
+.hz-hero .eyebrow { color: #d2b273; }
+.hz-hero .sub { font-family: "Cormorant Garamond", serif; font-size: 15px; letter-spacing: 0.3em; text-transform: uppercase; color: #f0e4d0; max-width: 30ch; line-height: 1.8; margin: 0 0 30px; }
+.hz-hero .sub.plain { font-family: "EB Garamond", serif; font-size: 20px; letter-spacing: 0; text-transform: none; max-width: 34ch; line-height: 1.5; }
+.hz-hero .btn { border-color: #b08a50; color: #f0e4d0; }
+.hz-hero.hz-hero--right .stock::after { background: linear-gradient(270deg, rgba(22, 28, 20, 0.0) 0%, rgba(22, 28, 20, 0.0) 45%, rgba(22, 28, 20, 0.0) 100%); }
+.hz-hero.hz-hero--short .stock { --ar: 16 / 6.4; }
+
+.hz-head { text-align: center; margin-bottom: 36px; }
+.hz-head h2 { display: inline-flex; align-items: center; gap: 22px; font-family: "Cormorant Garamond", serif; font-size: 22px; letter-spacing: 0.34em; text-transform: uppercase; font-weight: 500; font-style: normal; }
+.hz-head h2::before, .hz-head h2::after { content: ""; width: 70px; height: 1px; background: var(--gold); }
+.hz-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.hz-tiles--4 { grid-template-columns: repeat(4, 1fr); }
+.hz-tiles a { display: block; text-align: center; }
+.hz-tiles .stock { --ar: 4 / 3; border: 1px solid var(--line-gold); }
+.hz-tiles--4 .stock { --ar: 5 / 3.1; }
+.hz-tiles b { display: block; margin-top: 16px; font-family: "Cormorant Garamond", serif; font-size: 16px; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 600; }
+.hz-tiles b::after { content: ""; display: block; width: 44px; height: 1px; background: var(--gold); margin: 10px auto 0; }
+.hz-tiles--4 b::after { content: none; }
+.hz-tiles--4 b span { color: var(--gold); margin-left: 8px; }
+/* on the dark tiles of the campaign home, the label sits inside the image */
+.hz-tiles--in .stock { --ar: 4 / 3.2; }
+.hz-tiles--in b { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; color: #f0e4d0; z-index: 2; }
+.hz-tiles--in b::after { background: #b08a50; }
+.hz-tiles--in .stock::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(22, 28, 20, 0.8), rgba(22, 28, 20, 0) 55%); }
+
+.hz-split { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+.hz-split .stock { --ar: auto; height: 100%; min-height: 460px; }
+.hz-split .text { padding: 72px 8%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.hz-split h2 { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 400; font-size: clamp(34px, 3.8vw, 58px); line-height: 1.05; margin-bottom: 16px; }
+.hz-split h2.roman { font-style: normal; }
+.hz-split h2::after { content: ""; display: block; width: 48px; height: 1px; background: var(--gold); margin-top: 20px; }
+.hz-split p { max-width: 46ch; margin-bottom: 26px; }
+.hz-split--flip .text { order: -1; }
+.wrap .hz-split { gap: 48px; }
+.wrap .hz-split .stock { min-height: 0; aspect-ratio: 4 / 3; height: auto; border: 1px solid var(--line-gold); }
+.wrap .hz-split .text { padding: 20px 0; }
+
+.hz-band { position: relative; text-align: center; padding: 90px 0; overflow: hidden; }
+.hz-band > .stock { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; opacity: 0.55; }
+.hz-band > .stock > img { object-position: center; }
+.hz-band .wrap { position: relative; z-index: 2; }
+.hz-band h2 { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 400; font-size: clamp(36px, 4vw, 60px); margin-bottom: 14px; color: #f0e4d0; }
+.hz-band h2.roman { font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; }
+.hz-band .rule { width: 60px; height: 1px; background: #b08a50; margin: 0 auto 18px; }
+.hz-band .tag { font-family: "Cormorant Garamond", serif; font-size: 15px; letter-spacing: 0.36em; text-transform: uppercase; color: #f0e4d0; margin: 0; }
+.hz-band p.lead { max-width: 56ch; margin: 0 auto 26px; color: #f0e4d0; }
+
+.hz-perks { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hz-perks .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.hz-perks div { display: flex; align-items: center; gap: 16px; padding: 24px 22px; border-left: 1px solid var(--line); }
+.hz-perks div:first-child { border-left: 0; }
+.hz-perks svg { flex: none; width: 34px; height: 34px; stroke: var(--gold); fill: none; stroke-width: 1.1; }
+.hz-perks b { display: block; font-family: "Cormorant Garamond", serif; font-size: 14px; letter-spacing: 0.26em; text-transform: uppercase; font-weight: 600; line-height: 1.4; }
+
+.hz-tagline { padding: 34px 0; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: clamp(22px, 2.3vw, 32px); border-bottom: 1px solid var(--line); }
+
+.hz-process-head { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 40px; align-items: center; margin-bottom: 40px; }
+.hz-process-head .vr { height: 70px; background: var(--gold); }
+.hz-process-head h2 { font-family: "Cormorant Garamond", serif; font-size: clamp(32px, 3.4vw, 50px); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 400; }
+.hz-process-head p { margin: 0; font-size: 18px; max-width: 44ch; }
+
+.hz-form-note { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 17px; text-align: center; color: var(--champagne); }
+.hz-points li { display: grid; grid-template-columns: 40px 1fr; gap: 18px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.hz-points svg { width: 38px; height: 38px; stroke: var(--gold); fill: none; stroke-width: 1.1; }
+.hz-points b { display: block; font-family: "Cormorant Garamond", serif; font-size: 15px; letter-spacing: 0.26em; text-transform: uppercase; font-weight: 600; }
+.hz-points span { font-style: italic; color: var(--muted); }
+.hz-boutique { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; }
+.hz-boutique div { padding-left: 16px; border-left: 1px solid var(--line-strong); font-size: 15px; }
+.hz-boutique b { display: block; font-style: italic; font-weight: 500; font-size: 17px; margin-bottom: 2px; }
+.hz-concierge .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.hz-concierge div { display: flex; gap: 16px; align-items: flex-start; padding: 0 20px; border-left: 1px solid var(--line); }
+.hz-concierge div:first-child { border-left: 0; }
+.hz-concierge svg { flex: none; width: 40px; height: 40px; stroke: var(--gold); fill: none; stroke-width: 1.1; }
+.hz-concierge b { display: block; font-family: "Cormorant Garamond", serif; font-size: 15px; letter-spacing: 0.26em; text-transform: uppercase; font-weight: 600; }
+.hz-concierge span { font-style: italic; color: var(--champagne); }
+
+.hz-edu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.hz-edu article { border: 1px solid #b08a50; background: rgba(22, 28, 20, 0.6); padding-bottom: 20px; }
+.hz-edu .stock { --ar: 2 / 1; border-bottom: 1px solid #b08a50; }
+.hz-edu h3 { font-family: "Cormorant Garamond", serif; font-size: 17px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; margin: 18px 18px 8px; color: #f0e4d0; }
+.hz-edu p { margin: 0 18px 14px; color: #b6a18a; font-size: 15.5px; }
+.hz-edu a { margin: 0 18px; font-family: "Cormorant Garamond", serif; font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; color: #d2b273; }
+.hz-edu a::after { content: " \2192"; }
+
+/* footer tagline + columns in the mockup's manner */
+html[data-theme="heritage"] .footer-tagline { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 19px; color: #f0e4d0; margin-top: 10px; }
+html[data-theme="heritage"] .site-footer h4 { font-family: "Cormorant Garamond", serif; font-size: 14px; letter-spacing: 0.28em; color: #f0e4d0; }
+html[data-theme="heritage"] .footer-brand .logo-name { font-size: 30px; padding-left: 0; display: block; margin-left: -0.04em; }
+html[data-theme="heritage"] .footer-brand .logo-tag { padding-left: 0; justify-content: flex-start; margin-top: 2px; }
+html[data-theme="heritage"] .newsletter { border-color: #b08a50; }
+html[data-theme="heritage"] .newsletter button { background: transparent; color: #d2b273; font-family: "Cormorant Garamond", serif; font-size: 18px; }
+
+@media (max-width: 960px) {
+  .hz-hero .stock, .hz-hero.hz-hero--short .stock { --ar: 4 / 5; }
+  .hz-hero .stock::after { background: linear-gradient(to top, rgba(22, 28, 20, 0.9), rgba(22, 28, 20, 0.15)); }
+  .hz-hero .over { top: auto; bottom: 30px; transform: none; }
+  .hz-tiles, .hz-tiles--4, .hz-edu { grid-template-columns: 1fr 1fr; }
+  .hz-split, .wrap .hz-split { grid-template-columns: 1fr; gap: 0; }
+  .hz-split .stock { min-height: 0; aspect-ratio: 4 / 3; height: auto; }
+  .hz-split .text { padding: 36px 20px; }
+  .hz-split--flip .text { order: 0; }
+  .hz-perks .wrap { grid-template-columns: 1fr 1fr; padding: 0; }
+  .hz-perks div:nth-child(3) { border-left: 0; }
+  .hz-perks div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .hz-process-head { grid-template-columns: 1fr; gap: 14px; }
+  .hz-process-head .vr { display: none; }
+  .hz-concierge .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .hz-concierge div { border-left: 0; padding: 0; }
+  .hz-boutique { grid-template-columns: 1fr; }
+  html[data-theme="heritage"] .logo-name { font-size: 24px; }
+}
+@media (max-width: 640px) { .hz-tiles, .hz-tiles--4, .hz-edu { grid-template-columns: 1fr; } .hz-head h2::before, .hz-head h2::after { width: 28px; } }
+
+/* details settled after the first renders */
+html[data-theme="heritage"] .hz-ivory .btn--solid { background: #20291d; color: #f0e4d0; border-color: #20291d; }
+html[data-theme="heritage"] .hz-ivory .btn--solid:hover { background: #343c2c; border-color: #343c2c; color: #f0e4d0; }
+html[data-theme="heritage"] .appt-form { --text: #f0e4d0; --muted: #b6a18a; --dim: #8a8572; --line: rgba(176, 138, 80, 0.3); --line-strong: rgba(176, 138, 80, 0.6); --line-gold: rgba(176, 138, 80, 0.7); --gold: #b08a50; color: var(--text); }
+html[data-theme="heritage"] .appt-form .field input, html[data-theme="heritage"] .appt-form .field textarea, html[data-theme="heritage"] .appt-form .select { background-color: #20291d; color: #f0e4d0; border-color: rgba(176, 138, 80, 0.6); }
+html[data-theme="heritage"] .appt-form .field label { color: #f0e4d0; }
+/* bands: the mockups' tartan and panelling, drawn from thin text-free strips */
+.hz-band--tartan > .stock > img { object-fit: cover; object-position: center; filter: brightness(0.7); }
+.hz-band--panel > .stock { opacity: 0.8; }
+html[data-theme="heritage"] .story-hero .stock > img { object-position: center 45%; }
+
+/* bands: a scrim behind the text so panel mouldings never cut through a line */
+.hz-band::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(32, 41, 29, 0.25) 0%, rgba(32, 41, 29, 0.72) 28%, rgba(32, 41, 29, 0.72) 72%, rgba(32, 41, 29, 0.25) 100%); pointer-events: none; }
+.hz-band--tartan > .stock { opacity: 0.9; }
+.hz-band--tartan > .stock > img { filter: brightness(0.85); }
+/* story hero copy stays cream over the photo on the ivory story page */
+html[data-theme="heritage"] .story-hero h1, html[data-theme="heritage"] .story-hero h1 em, html[data-theme="heritage"] .story-hero .lead { color: #f0e4d0; }
+html[data-theme="heritage"] .story-hero .eyebrow { color: #d2b273; }
+html[data-theme="heritage"] .story-hero .eyebrow::after { background: #d2b273; }
+html[data-theme="heritage"] .cta-band h2, html[data-theme="heritage"] .cta-band h2 em, html[data-theme="heritage"] .cta-band .muted { color: #f0e4d0; }
+/* Shop filters (2026-12-03): the same sheet on every screen, in the manner of beyondcarat.com. On phones it fills the screen
+   (css/styles.css); from tablets up it slides in from the right as a drawer, with the View button pinned at its foot. */
+.fpanel-head { justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 18px; position: sticky; top: -14px; background: var(--bg); z-index: 2; }
+.ftitle { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 24px; margin: 0 auto 0 0; }
+.fsel { display: inline; font-family: "EB Garamond", serif; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 400; }
+.fcols { grid-template-columns: 1fr; gap: 24px; }
+.fgroup + .fgroup, .fcol > .fgroup + .fgroup, .fcols > * + * { border-top: 1px solid var(--line); padding-top: 20px; }
+.shapes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.shape { flex-direction: column; justify-content: center; gap: 6px; padding: 10px 2px 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; text-align: center; color: var(--text); }
+.shape svg { width: 34px; height: 34px; stroke-width: 1; }
+html[data-theme="heritage"] .shape.on { border: 1.5px solid #20291d; background: rgba(154, 117, 56, 0.1); }
+.fgroup--gold { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.fgroup--gold h4, .fgroup--gold .fnote { grid-column: 1 / -1; }
+.fgroup--gold .check { padding: 8px 0; gap: 14px; font-size: 15px; color: var(--text); position: relative; }
+.fgroup--gold .check input { position: absolute; opacity: 0; pointer-events: none; }
+.fgroup--gold .swatch { width: 28px; height: 28px; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 0 0 2px var(--bg); transition: box-shadow 0.2s; }
+.fgroup--gold .check:has(input:checked) .swatch { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px #20291d; }
+.fpanel-foot .btn { border-radius: 10px; min-height: 50px; }
+.fpanel .ftitle { display: block; }
+@media (min-width: 761px) {
+  .fpanel { position: fixed; top: 0; right: 0; bottom: 0; left: auto; width: min(460px, 94vw); margin: 0; padding: 14px 28px 0; border: 0; border-left: 1px solid var(--line-gold); z-index: 95; overflow-y: auto; transform: translateX(100%); transition: transform 0.3s var(--ease); box-shadow: -24px 0 48px rgba(0, 0, 0, 0.3); }
+  .fpanel.is-in { transform: none; }
+  .fpanel-foot { position: sticky; bottom: 0; margin: 26px -28px 0; padding: 14px 28px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); justify-content: stretch; }
+  .fpanel-foot .btn { width: 100%; min-width: 0; }
+  body.fpanel-open { overflow: hidden; }
+}
+
+/* 2026-12-08: the home page runs full width in the manner of grownbrilliance.com; its boxed sections open out to the window with a gutter */
+.hz-home .section > .wrap { max-width: none; padding-left: clamp(20px, 3.2vw, 64px); padding-right: clamp(20px, 3.2vw, 64px); }
+/* 2026-12-10: an inner page with body.hz-wide opens out to the window width with the same gutter as the home page (first the education page) */
+.hz-wide .page-head > .wrap, .hz-wide .section > .wrap, .hz-wide .cta-band > .wrap { max-width: none; padding-left: clamp(20px, 3.2vw, 64px); padding-right: clamp(20px, 3.2vw, 64px); }
+.hz-wide .page-head p, .hz-wide .section-head p { max-width: 720px; }
+.hz-wide .faq { max-width: none; } /* the question drawers run the width of the page (the owners, 2026-12-10) */
+/* 2026-12-10: custom, financing and visit join the wide pages; their two-column sections keep paragraphs at a reading measure */
+.hz-wide .hz-concierge > .wrap, .hz-wide .hz-band > .wrap, .hz-wide .hz-perks > .wrap { max-width: none; padding-left: clamp(20px, 3.2vw, 64px); padding-right: clamp(20px, 3.2vw, 64px); }
+.hz-wide .visit-grid p, .hz-wide .appt > div > p, .hz-wide .split .text p, .hz-wide .prose p { max-width: 640px; }
+.hz-wide .hz-process-head p { max-width: 60ch; }
+/* Our Story (2026-12-10): full width like the home page, larger letters, the text column kept to a reading measure */
+.hz-story .story-hero .over { max-width: none; padding-left: clamp(20px, 3.2vw, 64px); padding-right: clamp(20px, 3.2vw, 64px); }
+.hz-story .story-hero .lead { font-size: clamp(19px, 1.4vw, 23px); max-width: 540px; line-height: 1.5; }
+.hz-story .ed-split .text { max-width: 640px; justify-self: center; }
+.hz-story .ed-split h2 { font-size: clamp(32px, 3vw, 50px); margin-bottom: 18px; }
+.hz-story .ed-split p { font-size: clamp(18px, 1.25vw, 21px); line-height: 1.6; }
+.hz-story .ed-split .stock { --ar: 5 / 4; }
+.hz-story .hz-band p.lead, .hz-story .cta-band p.muted { font-size: clamp(18px, 1.25vw, 21px); }
+.hz-home .grid { gap: 40px 24px; }
+/* the shape strip on desktop: ten across, full width */
+@media (min-width: 761px) {
+  .hz-shapes-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 18px; }
+  .hz-shapes-row a { color: var(--text); text-decoration: none; text-align: center; }
+  .hz-shapes-row .sh-ico { display: grid; place-items: center; aspect-ratio: 1; border-radius: 18px; background: #e9dfcb; margin-bottom: 12px; overflow: hidden; }
+  .hz-shapes-row .sh-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hz-shapes-row .sh-ico.has-img svg { display: none; }
+  .hz-shapes-row svg { width: 56px; height: 56px; fill: none; stroke: #20291d; stroke-width: 0.9; stroke-linejoin: round; }
+  .hz-shapes-row b { display: block; font-family: "Cormorant Garamond", serif; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+  .hz-shapes-row small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .hz-shapes-row a:hover .sh-ico { outline: 1px solid var(--gold); }
+}
+@media (min-width: 761px) and (max-width: 1100px) { .hz-shapes-row { grid-template-columns: repeat(5, 1fr); } }
+
+@media (max-width: 760px) {
+  .hz-hero .sub { font-size: 13px; letter-spacing: 0.2em; line-height: 1.7; max-width: none; }
+}
+
+/* Header and footer wordmark in the gold of the grand-opening invitation: a warm foil gold
+   (#e8b870 core, #f5ce87 highlight, #b2946c shadow), drawn as a soft gradient
+   through the letters. The wolf crest is not used on the site. */
+html[data-theme="heritage"] .site-header .logo-name, html[data-theme="heritage"] .site-footer .logo-name,
+html[data-theme="heritage"] .site-header .logo-tag, html[data-theme="heritage"] .site-footer .logo-tag {
+  color: #e8b870;
+  background: linear-gradient(180deg, #f5ce87 0%, #ecbf78 38%, #d4a965 58%, #f0c57e 82%, #e2b26c 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+html[data-theme="heritage"] .site-header .logo-tag i, html[data-theme="heritage"] .site-footer .logo-tag i { background: #e8b870; }
+html[data-theme="heritage"] .site-header .logo-name, html[data-theme="heritage"] .site-footer .logo-name { font-weight: 600; }
+
+/* line-art placeholders read on the ivory cards until photographs exist */
+html[data-theme="heritage"] .card-media .ph svg, html[data-theme="heritage"] .stage .ph svg, html[data-theme="heritage"] .thumb .ph svg { stroke: #9a7538; opacity: 0.85; }
+
+/* Shop filters: tracked caps in the toolbar, brass accents in the panel */
+html[data-theme="heritage"] .toolbar { font-family: var(--caps); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+/* Shop pages (2026-12-03): a slightly smaller title with no intro line; Filter on the left, the count in the middle, Sort on the right */
+.shop-page .page-head h1, .page-head h1#shopTitle { font-size: clamp(26px, 2.5vw, 36px); }
+.toolbar .tools--left { justify-content: flex-start; }
+.toolbar .tools .count { align-self: center; margin-right: 6px; } /* the design count sits beside Sort (2026-12-03) */
+.load-more { display: flex; justify-content: center; margin: 40px 0 8px; }
+.load-more .btn { min-width: 320px; padding: 18px 28px; }
+html[data-theme="heritage"] .load-more .btn { background: #20291d; color: #f0e4d0; border-color: #20291d; }
+html[data-theme="heritage"] .load-more .btn:hover { background: #2c3727; border-color: #2c3727; }
+@media (max-width: 640px) { .load-more .btn { width: 100%; min-width: 0; } }
+.toolbar .applied { grid-column: 1 / -1; }
+.toolbar .applied:empty { display: none; }
+html[data-theme="heritage"] .tool { font-family: var(--caps); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+html[data-theme="heritage"] .fgroup h4 { font-family: var(--caps); font-size: 13px; letter-spacing: 0.22em; font-weight: 500; }
+html[data-theme="heritage"] .fpanel { background: var(--bg); }
+html[data-theme="heritage"] .shape.on { background: rgba(154, 117, 56, 0.12); }
+html[data-theme="heritage"] .achip { font-family: var(--caps); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+html[data-theme="heritage"] .fpanel-foot .btn { background: #20291d; color: #f0e4d0; border-color: #20291d; }
+
+/* Product option pickers on the ivory product page */
+html[data-theme="heritage"] .opt h3 { font-family: var(--caps); font-size: 13px; letter-spacing: 0.22em; font-weight: 500; }
+html[data-theme="heritage"] .tile { background: #f7efe2; }
+html[data-theme="heritage"] .tile.on, html[data-theme="heritage"] .shape-tile.on { border-color: #20291d; box-shadow: inset 0 0 0 1px #20291d; }
+html[data-theme="heritage"] .swatch-btn.on { border-color: #20291d; box-shadow: inset 0 0 0 2px var(--bg), 0 0 0 1px #20291d; }
+html[data-theme="heritage"] .pdp-actions .btn--gold { background: #20291d; border-color: #20291d; color: #f0e4d0; }
+html[data-theme="heritage"] .pdp-actions .btn--gold:hover { background: #343c2c; border-color: #343c2c; }
+
+/* ---- Phones (2026-11-28 mobile pass) ---- */
+@media (max-width: 640px) {
+  /* buttons wrap instead of forcing the page wider than the screen */
+  .btn, html[data-theme="heritage"] .btn { white-space: normal; text-align: center; line-height: 1.35; max-width: 100%; letter-spacing: 0.16em; padding: 12px 20px; }
+  .hz-hero .eyebrow, .story-hero .eyebrow { white-space: normal; letter-spacing: 0.22em; }
+  .hz-hero h1 { font-size: clamp(38px, 11vw, 48px); }
+  /* announcement bar: one short line, no flourishes */
+  html[data-theme="heritage"] .announce { font-size: 10.5px; letter-spacing: 0.05em; white-space: nowrap; } /* the workshop line is the one shown on phones (2026-12-03); tight enough for one line at 375px */
+  .announce .wrap > span:first-child::before, .announce .wrap > span:first-child::after { display: none; }
+  /* perks strip on the product page: one per row, captions never clipped */
+  .hz-perks .wrap { grid-template-columns: 1fr; }
+  .hz-perks div { border-left: 0; border-top: 1px solid var(--line); padding: 14px 20px; gap: 14px; }
+  .hz-perks div:first-child { border-top: 0; }
+  .hz-perks svg { width: 28px; height: 28px; }
+  .hz-perks b { font-size: 13px; letter-spacing: 0.16em; }
+  /* product page links under the buttons */
+  .pdp-links { flex-wrap: wrap; row-gap: 8px; }
+  .pdp-links a { display: inline-flex; align-items: center; min-height: 36px; }
+  /* section headings with their rules */
+  .hz-head h2 { font-size: 18px; letter-spacing: 0.22em; gap: 14px; }
+  /* comfortable thumb targets in the footer */
+  .site-footer li a { padding: 7px 0; }
+}
+@media (max-width: 760px) {
+  /* picture-and-text splits (Our Story, Education) stack on phones */
+  .ed-split, .wrap.ed-split { grid-template-columns: 1fr; gap: 22px; }
+  .ed-split .text { padding: 0; }
+  .ed-split--flip .text { order: 0; }
+  .ed-split .stock { --ar: 4 / 3; }
+  .founder-photo { max-width: 280px; }
+}
+@media (max-width: 960px) {
+  .hz-hero .sub { max-width: none; font-size: 14px; letter-spacing: 0.22em; line-height: 1.7; }
+}
+
+/* 2026-12-10: the home page's collection tiles run in one row that drifts across the screen (the owners asked for it);
+   hovering holds it, the arrows step it a tile at a time, and it loops. Phones keep their own scroller below. */
+@media (min-width: 761px) {
+  .hz-reel { position: relative; }
+  .hz-home .hz-tiles--4.is-reel { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .hz-home .hz-tiles--4.is-reel::-webkit-scrollbar { display: none; }
+  .hz-home .hz-tiles--4.is-reel > a { flex: 0 0 calc((100% - 66px) / 4); }
+  .hz-reel-btn { position: absolute; top: calc(50% - 52px); z-index: 2; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(240, 228, 208, 0.94); color: var(--text); font: 400 30px/1 "Cormorant Garamond", serif; cursor: pointer; display: grid; place-items: center; padding: 0 0 5px; box-shadow: 0 2px 10px rgba(22, 28, 20, 0.12); }
+  .hz-reel-btn:hover { background: var(--gold); color: #fff; }
+  .hz-reel-prev { left: max(6px, calc(clamp(20px, 3.2vw, 64px) - 23px)); }
+  .hz-reel-next { right: max(6px, calc(clamp(20px, 3.2vw, 64px) - 23px)); }
+}
+@media (max-width: 760px) { .hz-reel-btn { display: none; } }
+
+/* ---- Phones only (2026-11-30): first screen, category scroller, rounded pictures. Desktop untouched. ---- */
+.hz-phone, .hz-tiles a.hz-phone, .fsel { display: none; }
+@media (max-width: 760px) {
+  .hz-desk { display: none !important; }
+  .hz-phone, .hz-tiles a.hz-phone { display: block; }
+  /* the hero fills the first screen under the header, headline low, two full-width buttons */
+  .hz-hero .stock, .hz-hero.hz-hero--short .stock { aspect-ratio: auto; height: calc(100svh - 103px); min-height: 560px; max-height: 820px; }
+  .hz-hero .stock::after { background: linear-gradient(to top, rgba(22, 28, 20, 0.92) 0%, rgba(22, 28, 20, 0.55) 38%, rgba(22, 28, 20, 0.08) 70%); }
+  .hz-hero .over { bottom: 26px; }
+  .hz-hero .sub { margin-bottom: 22px; }
+  .hz-hero-ctas { display: grid; gap: 10px; }
+  .hz-hero-ctas .btn, html[data-theme="heritage"] .hz-hero-ctas .btn { width: 100%; min-height: 50px; border-radius: 12px; letter-spacing: 0.18em; font-size: 12px; }
+  html[data-theme="heritage"] .hz-hero .btn--ivory { background: #f0e4d0; color: #20291d; border-color: #f0e4d0; }
+  html[data-theme="heritage"] .hz-hero .btn--ivory:hover { background: #fff; border-color: #fff; color: #20291d; }
+  .hz-hero .hz-hero-ctas .btn:not(.btn--ivory) { border-color: rgba(240, 228, 208, 0.75); }
+
+  /* "Explore our collections" becomes a side-scrolling row of rounded portrait cards */
+  .hz-cel-head { text-align: center; margin: 0 auto 26px; max-width: 30ch; }
+  .hz-cel-head h2 { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 400; font-size: 34px; line-height: 1.08; margin: 0 0 12px; }
+  .hz-cel-head p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0; }
+  .hz-cel-head + .hz-tiles--4 { display: flex; grid-template-columns: none; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -20px; padding: 0 20px 6px; scroll-padding-left: 20px; }
+  .hz-cel-head + .hz-tiles--4::-webkit-scrollbar { display: none; }
+  .hz-cel-head + .hz-tiles--4 > a { flex: 0 0 160px; scroll-snap-align: start; text-align: left; }
+  .hz-cel-head + .hz-tiles--4 > a:last-child { margin-right: 20px; }
+  .hz-cel-head + .hz-tiles--4 .stock { --ar: 3 / 4; border: 0; border-radius: 22px; }
+  .hz-cel-head + .hz-tiles--4 b { margin-top: 12px; font-size: 12px; letter-spacing: 0.12em; line-height: 1.4; }
+  .hz-cel-head + .hz-tiles--4 b span { display: block; margin: 4px 0 0; font-weight: 500; font-size: 12px; letter-spacing: 0.12em; }
+  .hz-cel-head + .hz-tiles--4 b span::before { content: "Explore "; }
+  .hz-head:has(+ .hz-cel-head) { display: none; }
+
+  /* the header stays put on phones (no slide-away), and on the home page it floats over the hero until you scroll */
+  .site-header.is-hidden { transform: none; }
+  html[data-theme="heritage"] .hz-home .site-header { background: linear-gradient(rgba(22, 28, 20, 0.78), rgba(22, 28, 20, 0)); border-bottom: 0; }
+  html[data-theme="heritage"] .hz-home .site-header::before { content: ""; position: absolute; inset: 0; background: #20291d; opacity: 0; transition: opacity 0.3s; z-index: -1; }
+  html[data-theme="heritage"] .hz-home .site-header.is-solid::before { opacity: 1; }
+  html[data-theme="heritage"] .hz-home .site-header.is-solid::before { box-shadow: 0 1px 0 rgba(176, 138, 80, 0.3); }
+  .hz-home .site-header > .wrap { position: relative; z-index: 1; }
+  .hz-home .hz-hero { margin-top: calc(-1 * var(--hdr, 68px)); }
+  .hz-home .hz-hero .stock { height: calc(100svh - var(--ann, 35px)); max-height: 900px; }
+
+  /* shop filters in the manner of the reference: a titled sheet, shape tiles, gold as colour dots, choice named in the heading */
+  .shape-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 18px -20px 0; padding: 0 20px 4px; scroll-snap-type: x proximity; scroll-padding-left: 20px; }
+  .shape-row::-webkit-scrollbar { display: none; }
+  .shape-row button { flex: 0 0 auto; width: 86px; background: none; border: 0; padding: 0; font: inherit; color: var(--text); cursor: pointer; scroll-snap-align: start; text-align: center; font-size: 13px; }
+  .shape-row .srow-ico { display: grid; place-items: center; height: 86px; border-radius: 18px; background: #e9dfcb; border: 1.5px solid transparent; margin-bottom: 8px; transition: border-color 0.2s; }
+  .shape-row svg { width: 44px; height: 44px; fill: none; stroke: #20291d; stroke-width: 1; stroke-linejoin: round; }
+  .shape-row button.on .srow-ico { border-color: #20291d; background: #f0e4d0; }
+
+  /* floating tap-to-call button */
+  .call-fab { position: fixed; left: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #20291d; color: #f0e4d0; border: 1px solid rgba(176, 138, 80, 0.7); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); z-index: 70; }
+  .call-fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  body.no-scroll .call-fab, body.fpanel-open .call-fab { display: none; }
+
+  /* card text in the manner of the reference: price, then the name, then gold colour dots; no karat line */
+  html[data-theme="heritage"] .card-body { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding-top: 10px; }
+  .card-spec { display: none; }
+  html[data-theme="heritage"] .card-price { order: 1; margin-top: 0; justify-content: flex-start; font-size: 20px; font-weight: 500; }
+  .card-price .from { margin-right: 5px; }
+  html[data-theme="heritage"] .card-name { order: 2; margin-top: 3px; font-size: 16px; line-height: 1.3; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-fin { order: 4; margin-top: 6px; }
+  .card-swatches { order: 3; display: flex; gap: 10px; margin-top: 10px; }
+  .cswatch { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.14); box-shadow: 0 0 0 2px var(--bg); cursor: pointer; }
+  .cswatch--yellow { background: linear-gradient(135deg, #e6cf7e, #c9a24b); }
+  .cswatch--white { background: linear-gradient(135deg, #f1f1ee, #cfd0cc); }
+  .cswatch--rose { background: linear-gradient(135deg, #efc0a6, #d8977a); }
+  .cswatch.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px #20291d; }
+
+  /* "every shape has a character" strip on the home page */
+  .hz-shapes-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px 6px; scroll-snap-type: x mandatory; scroll-padding-left: 20px; }
+  .hz-shapes-row::-webkit-scrollbar { display: none; }
+  .hz-shapes-row a { flex: 0 0 150px; scroll-snap-align: start; color: var(--text); text-decoration: none; }
+  .hz-shapes-row a:last-child { margin-right: 20px; }
+  .hz-shapes-row .sh-ico { display: grid; place-items: center; height: 150px; border-radius: 20px; background: #e9dfcb; margin-bottom: 10px; overflow: hidden; }
+  .hz-shapes-row .sh-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hz-shapes-row .sh-ico.has-img svg { display: none; }
+  .hz-shapes-row svg { width: 56px; height: 56px; fill: none; stroke: #20291d; stroke-width: 0.9; stroke-linejoin: round; }
+  .hz-shapes-row b { display: block; font-family: "Cormorant Garamond", serif; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+  .hz-shapes-row small { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+
+  /* softly rounded pictures */
+  html[data-theme="heritage"] .card-media, html[data-theme="heritage"] .tile-img, html[data-theme="heritage"] .tile-img img, html[data-theme="heritage"] .tile-img .ph,
+  html[data-theme="heritage"] .stage, html[data-theme="heritage"] .promo-img, html[data-theme="heritage"] .split-media, html[data-theme="heritage"] .studio-image,
+  html[data-theme="heritage"] .mega-feature .thumb, .hz-tiles .stock, .wrap .hz-split .stock, .ed-split .stock, .edu-grid .stock, .process .stock, .founder-photo, .thumb { border-radius: 18px; overflow: hidden; }
+  .hz-tiles--in .stock::after { border-radius: 18px; }
+}
+
+/* Bag (2026-12-11): the second, outline button under "Pay by card" must read on the dark drawer */
+html[data-theme="heritage"] .drawer .drawer-foot .btn:not(.btn--gold) { color: #f0e4d0; border-color: rgba(240, 228, 208, 0.45); background: transparent; }
+html[data-theme="heritage"] .drawer .drawer-foot .btn:not(.btn--gold):hover { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+/* Meet the owner (2026-12-11): the name set large, on its own, until a portrait and words arrive */
+.owner { max-width: 640px; }
+.hz-story .ed-split .text .owner-name, .ed-split .text .owner-name { font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); font-style: italic; line-height: 1.2; margin: 8px 0 0; color: inherit; }
